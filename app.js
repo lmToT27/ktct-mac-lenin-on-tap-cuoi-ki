@@ -73,11 +73,14 @@ function prepareMindmapFrame(frame) {
   svg.style.cursor = "grab";
   svg.style.userSelect = "none";
 
-  doc.addEventListener("wheel", event => {
-    if (!event.ctrlKey && !event.metaKey) return;
+  const zoomWithWheel = event => {
     event.preventDefault();
-    changeZoom(event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP);
-  }, { passive: false });
+    event.stopPropagation();
+    changeZoom(event.deltaY < 0 ? 0.1 : -0.1);
+  };
+  // Browser zoom owns Ctrl/Cmd + wheel. Plain wheel is captured only while
+  // the pointer is over the mindmap, giving predictable map-style zooming.
+  doc.addEventListener("wheel", zoomWithWheel, { passive: false, capture: true });
 
   let drag = null;
   doc.addEventListener("pointerdown", event => {
