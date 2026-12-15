@@ -1,7 +1,7 @@
 const REPOSITORY = "https://github.com/lmToT27/ktct-mac-lenin-on-tap-cuoi-ki/blob/main/";
 const state = { files: [], selected: null, zoom: 1.8, frameReady: false };
 const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 4;
+const MAX_ZOOM = 20;
 const ZOOM_STEP = 0.25;
 const $ = (selector) => document.querySelector(selector);
 const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
@@ -78,7 +78,8 @@ function setupInteractionLayer() {
 
   layer.addEventListener("wheel", event => {
     event.preventDefault();
-    changeZoom(event.deltaY < 0 ? 0.1 : -0.1);
+    const wheelStep = Math.max(0.1, state.zoom * 0.1);
+    changeZoom(event.deltaY < 0 ? wheelStep : -wheelStep);
   }, { passive: false });
 
   layer.addEventListener("pointerdown", event => {
