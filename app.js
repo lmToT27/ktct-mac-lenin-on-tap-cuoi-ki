@@ -1,5 +1,8 @@
 const REPOSITORY = "https://github.com/lmToT27/ktct-mac-lenin-on-tap-cuoi-ki/blob/main/";
-const state = { files: [], selected: null };
+const state = { files: [], selected: null, zoom: 1.8, frameReady: false };
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 4;
+const ZOOM_STEP = 0.25;
 const $ = (selector) => document.querySelector(selector);
 const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
 const cleanName = (path) => path.split("/").pop().replace(/\.excalidraw\.md$|\.md$/i, "");
@@ -39,6 +42,9 @@ function openFile(file) {
   $("#error").hidden = true;
   $("#loading").hidden = false;
   $("#imageStage").hidden = true;
+  state.zoom = 1.8;
+  state.frameReady = false;
+  updateZoomLabel();
   $("#fileTitle").textContent = cleanName(file.path);
   $("#filePath").textContent = file.path;
   $("#sourceLink").href = REPOSITORY + encodePath(file.path);
@@ -46,11 +52,81 @@ function openFile(file) {
 
   const frame = $("#mindmapFrame");
   frame.onload = () => {
+    state.frameReady = true;
+    prepareMindmapFrame(frame);
+    applyZoom();
     $("#loading").hidden = true;
     $("#imageStage").hidden = false;
     $("#fitButton").disabled = false;
+    $("#zoomOutButton").disabled = false;
+    $("#zoomInButton").disabled = false;
   };
   frame.src = `${encodePath(file.svg)}?t=${Date.now()}`;
+}
+
+function prepareMindmapFrame(frame) {
+  const doc = frame.contentDocument;
+  const win = frame.contentWindow;
+  const svg = doc?.documentElement;
+  if (!doc || !win || !svg) return;
+
+  svg.style.cursor = "grab";
+  svg.style.userSelect = "none";
+
+  doc.addEventListener("wheel", event => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    changeZoom(event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP);
+  }, { passive: false });
+
+  let drag = null;
+  doc.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    drag = { x: event.clientX, y: event.clientY, scrollX: win.scrollX, scrollY: win.scrollY };
+    svg.style.cursor = "grabbing";
+    svg.setPointerCapture?.(event.pointerId);
+  });
+  doc.addEventListener("pointermove", event => {
+    if (!drag) return;
+    win.scrollTo(drag.scrollX - (event.clientX - drag.x), drag.scrollY - (event.clientY - drag.y));
+  });
+  const endDrag = () => { drag = null; svg.style.cursor = "grab"; };
+  doc.addEventListener("pointerup", endDrag);
+  doc.addEventListener("pointercancel", endDrag);
+}
+
+function applyZoom() {
+  const frame = $("#mindmapFrame");
+  const svg = frame.contentDocument?.documentElement;
+  if (!state.frameReady || !svg) return;
+
+  const win = frame.contentWindow;
+  const centerX = win.scrollX + win.innerWidth / 2;
+  const centerY = win.scrollY + win.innerHeight / 2;
+  const previousWidth = svg.getBoundingClientRect().width || win.innerWidth;
+  const ratioX = centerX / previousWidth;
+  const previousHeight = svg.getBoundingClientRect().height || win.innerHeight;
+  const ratioY = centerY / previousHeight;
+
+  svg.setAttribute("width", `${state.zoom * 100}%`);
+  svg.setAttribute("height", `${state.zoom * 100}%`);
+  updateZoomLabel();
+
+  requestAnimationFrame(() => {
+    win.scrollTo(
+      ratioX * svg.getBoundingClientRect().width - win.innerWidth / 2,
+      ratioY * svg.getBoundingClientRect().height - win.innerHeight / 2
+    );
+  });
+}
+
+function changeZoom(delta) {
+  state.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, state.zoom + delta));
+  applyZoom();
+}
+
+function updateZoomLabel() {
+  $("#zoomValue").textContent = `${Math.round(state.zoom * 100)}%`;
 }
 
 function showError(message) {
@@ -66,9 +142,12 @@ function escapeHtml(value) {
 }
 
 $("#searchInput").addEventListener("input", event => renderList(event.target.value));
+$("#zoomOutButton").addEventListener("click", () => changeZoom(-ZOOM_STEP));
+$("#zoomInButton").addEventListener("click", () => changeZoom(ZOOM_STEP));
 $("#fitButton").addEventListener("click", () => {
-  const frame = $("#mindmapFrame");
-  frame.src = frame.src;
+  state.zoom = 1;
+  applyZoom();
+  $("#mindmapFrame").contentWindow?.scrollTo(0, 0);
 });
 
 loadManifest();

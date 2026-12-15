@@ -39,7 +39,12 @@
             <h2 id="fileTitle">Mindmap</h2>
           </div>
           <div class="viewer-actions">
-            <button id="fitButton" title="Vừa màn hình" disabled>Vừa màn hình</button>
+            <div class="zoom-controls" aria-label="Điều khiển thu phóng">
+              <button id="zoomOutButton" title="Thu nhỏ" disabled>−</button>
+              <span id="zoomValue">180%</span>
+              <button id="zoomInButton" title="Phóng to" disabled>+</button>
+            </div>
+            <button id="fitButton" title="Hiện toàn bộ sơ đồ" disabled>Vừa màn hình</button>
             <a id="sourceLink" href="#" target="_blank" rel="noreferrer" hidden>Xem file gốc ↗</a>
           </div>
         </div>
