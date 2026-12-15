@@ -66,36 +66,47 @@ function openFile(file) {
 
 function prepareMindmapFrame(frame) {
   const doc = frame.contentDocument;
-  const win = frame.contentWindow;
   const svg = doc?.documentElement;
-  if (!doc || !win || !svg) return;
+  if (!doc || !svg) return;
 
-  svg.style.cursor = "grab";
   svg.style.userSelect = "none";
+}
 
-  const zoomWithWheel = event => {
-    event.preventDefault();
-    event.stopPropagation();
-    changeZoom(event.deltaY < 0 ? 0.1 : -0.1);
-  };
-  // Browser zoom owns Ctrl/Cmd + wheel. Plain wheel is captured only while
-  // the pointer is over the mindmap, giving predictable map-style zooming.
-  doc.addEventListener("wheel", zoomWithWheel, { passive: false, capture: true });
-
+function setupInteractionLayer() {
+  const layer = $("#interactionLayer");
   let drag = null;
-  doc.addEventListener("pointerdown", event => {
-    if (event.button !== 0) return;
+
+  layer.addEventListener("wheel", event => {
+    event.preventDefault();
+    changeZoom(event.deltaY < 0 ? 0.1 : -0.1);
+  }, { passive: false });
+
+  layer.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || !state.frameReady) return;
+    const win = $("#mindmapFrame").contentWindow;
     drag = { x: event.clientX, y: event.clientY, scrollX: win.scrollX, scrollY: win.scrollY };
-    svg.style.cursor = "grabbing";
-    svg.setPointerCapture?.(event.pointerId);
+    layer.classList.add("dragging");
+    layer.setPointerCapture(event.pointerId);
+    event.preventDefault();
   });
-  doc.addEventListener("pointermove", event => {
+
+  layer.addEventListener("pointermove", event => {
     if (!drag) return;
-    win.scrollTo(drag.scrollX - (event.clientX - drag.x), drag.scrollY - (event.clientY - drag.y));
+    $("#mindmapFrame").contentWindow.scrollTo(
+      drag.scrollX - (event.clientX - drag.x),
+      drag.scrollY - (event.clientY - drag.y)
+    );
   });
-  const endDrag = () => { drag = null; svg.style.cursor = "grab"; };
-  doc.addEventListener("pointerup", endDrag);
-  doc.addEventListener("pointercancel", endDrag);
+
+  const endDrag = event => {
+    drag = null;
+    layer.classList.remove("dragging");
+    if (event?.pointerId !== undefined && layer.hasPointerCapture(event.pointerId)) {
+      layer.releasePointerCapture(event.pointerId);
+    }
+  };
+  layer.addEventListener("pointerup", endDrag);
+  layer.addEventListener("pointercancel", endDrag);
 }
 
 function applyZoom() {
@@ -153,4 +164,5 @@ $("#fitButton").addEventListener("click", () => {
   $("#mindmapFrame").contentWindow?.scrollTo(0, 0);
 });
 
+setupInteractionLayer();
 loadManifest();
