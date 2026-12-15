@@ -1,0 +1,12 @@
+{
+  "name": "ktct-mindmap-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate-manifest.mjs"
+  },
+  "dependencies": {
+    "lz-string": "1.5.0"
+  }
+}

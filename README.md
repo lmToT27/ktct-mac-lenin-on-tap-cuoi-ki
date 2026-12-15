@@ -1,6 +1,6 @@
 # Mindmap · Ôn tập cuối kỳ
 
-Ứng dụng tự tìm và hiển thị các file mindmap Excalidraw (`.md`) trong repo.
+Ứng dụng tự tìm các file mindmap Excalidraw (`.md`) trong repo, chuyển chúng thành SVG và hiển thị trên web.
 
 ## Cách cập nhật
 
@@ -19,8 +19,9 @@ GitHub Actions sẽ quét lại toàn bộ thư mục, tạo danh sách mindmap 
 Tạo danh sách file và chạy web server:
 
 ```bash
-node scripts/generate-manifest.mjs
+npm install
+npm run generate
 python3 -m http.server 8000
 ```
 
-Mở <http://localhost:8000>. Cần kết nối Internet để tải thư viện hiển thị Excalidraw.
+Mở <http://localhost:8000>.
