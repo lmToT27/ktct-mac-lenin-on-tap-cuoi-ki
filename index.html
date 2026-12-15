@@ -3,94 +3,70 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#18392f" />
-    <meta name="description" content="Ứng dụng ôn tập Kinh tế chính trị Mác – Lênin." />
-    <title>KTCT — Ôn tập cuối kỳ</title>
+    <meta name="theme-color" content="#f5f3ee" />
+    <meta name="description" content="Thư viện mindmap ôn tập cuối kỳ." />
+    <title>Mindmap · Ôn tập cuối kỳ</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/@excalidraw/excalidraw@0.18.1/dist/prod/index.css" />
     <link rel="stylesheet" href="styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.3.1",
+          "react/": "https://esm.sh/react@18.3.1/",
+          "react-dom": "https://esm.sh/react-dom@18.3.1",
+          "react-dom/": "https://esm.sh/react-dom@18.3.1/"
+        }
+      }
+    </script>
   </head>
   <body>
-    <div class="noise" aria-hidden="true"></div>
-    <header class="topbar">
-      <a class="brand" href="#top" aria-label="Về đầu trang">
-        <span class="brand-mark">KT</span>
-        <span>KTCT Mác – Lênin</span>
-      </a>
-      <nav aria-label="Điều hướng chính">
-        <button class="nav-link active" data-view="learn">Học bài</button>
-        <button class="nav-link" data-view="cards">Flashcard</button>
-        <button class="nav-link" data-view="quiz">Kiểm tra</button>
-      </nav>
-      <button class="icon-button" id="themeToggle" aria-label="Đổi giao diện" title="Đổi giao diện">◐</button>
+    <header>
+      <a class="brand" href="./"><span class="mark">M</span><span>Mindmap Viewer</span></a>
+      <span class="folder-name">Ôn tập cuối kỳ</span>
     </header>
 
-    <main id="top">
-      <section class="hero">
-        <div class="eyebrow"><span></span> Chương II · Hàng hóa và thị trường</div>
-        <h1>Hiểu bản chất.<br /><em>Nhớ có hệ thống.</em></h1>
-        <p class="hero-copy">Biến sơ đồ tư duy thành một lộ trình học ngắn gọn, có tìm kiếm, flashcard và bài kiểm tra tức thì.</p>
-        <div class="hero-actions">
-          <button class="primary-button" data-go="learn">Bắt đầu ôn tập <span>→</span></button>
-          <button class="text-button" data-go="quiz">Làm bài kiểm tra</button>
+    <main>
+      <aside>
+        <div class="aside-heading">
+          <span class="eyebrow">Thư mục</span>
+          <h1>Mindmaps</h1>
+          <p><span id="fileCount">0</span> sơ đồ được tìm thấy</p>
         </div>
-        <div class="stats" aria-label="Tiến độ học tập">
-          <div><strong id="topicCount">07</strong><span>chủ đề</span></div>
-          <div><strong id="cardCount">12</strong><span>flashcard</span></div>
-          <div><strong id="progressValue">0%</strong><span>đã hoàn thành</span></div>
-        </div>
-      </section>
+        <label class="search">
+          <span>⌕</span>
+          <input id="searchInput" type="search" placeholder="Tìm file…" autocomplete="off" />
+        </label>
+        <nav id="fileList" aria-label="Danh sách mindmap"></nav>
+        <div class="empty-list" id="emptyList" hidden>Không tìm thấy mindmap.</div>
+      </aside>
 
-      <section class="view active" id="learnView">
-        <div class="section-heading">
-          <div><span class="kicker">01 · Kiến thức</span><h2>Bản đồ nội dung</h2></div>
-          <label class="search-box">
-            <span>⌕</span>
-            <input id="searchInput" type="search" placeholder="Tìm khái niệm, từ khóa…" autocomplete="off" />
-          </label>
+      <section class="viewer-panel">
+        <div class="viewer-header">
+          <div>
+            <span class="eyebrow" id="filePath">Chọn một file</span>
+            <h2 id="fileTitle">Mindmap</h2>
+          </div>
+          <div class="viewer-actions">
+            <button id="fitButton" title="Vừa màn hình" disabled>Vừa màn hình</button>
+            <a id="sourceLink" href="#" target="_blank" rel="noreferrer" hidden>Xem file gốc ↗</a>
+          </div>
         </div>
-        <div class="topic-layout">
-          <aside class="topic-index" id="topicIndex" aria-label="Danh sách chủ đề"></aside>
-          <div class="topic-content" id="topicContent"></div>
-        </div>
-        <p class="empty-state" id="emptyState" hidden>Không tìm thấy nội dung phù hợp. Thử một từ khóa khác nhé.</p>
-      </section>
-
-      <section class="view" id="cardsView">
-        <div class="section-heading">
-          <div><span class="kicker">02 · Ghi nhớ</span><h2>Flashcard trọng tâm</h2></div>
-          <div class="card-counter"><span id="currentCard">1</span> / <span id="totalCards">12</span></div>
-        </div>
-        <div class="flashcard-wrap">
-          <button class="round-button" id="prevCard" aria-label="Thẻ trước">←</button>
-          <button class="flashcard" id="flashcard" aria-label="Lật thẻ">
-            <span class="flashcard-hint">Nhấn để lật</span>
-            <span class="flashcard-label" id="cardLabel">Khái niệm</span>
-            <span class="flashcard-text" id="cardText"></span>
-            <span class="flashcard-footer">Chương II <b>↻</b></span>
-          </button>
-          <button class="round-button" id="nextCard" aria-label="Thẻ tiếp theo">→</button>
-        </div>
-        <div class="card-dots" id="cardDots"></div>
-      </section>
-
-      <section class="view" id="quizView">
-        <div class="section-heading">
-          <div><span class="kicker">03 · Tự kiểm tra</span><h2>10 câu chốt kiến thức</h2></div>
-          <button class="text-button small" id="restartQuiz">Làm lại</button>
-        </div>
-        <div class="quiz-shell">
-          <div class="quiz-progress"><span id="quizProgress"></span></div>
-          <div id="quizContent"></div>
+        <div class="viewer" id="viewer">
+          <div class="welcome" id="welcome">
+            <div class="welcome-mark">↗</div>
+            <h3>Chọn một mindmap</h3>
+            <p>Các file Excalidraw trong thư mục sẽ tự xuất hiện ở danh sách bên trái.</p>
+          </div>
+          <div class="loading" id="loading" hidden><span></span>Đang mở sơ đồ…</div>
+          <div class="error" id="error" hidden></div>
+          <div id="excalidrawRoot"></div>
         </div>
       </section>
     </main>
 
-    <footer>
-      <span>KTCT · Ôn tập cuối kỳ</span>
-      <span>Nội dung từ sơ đồ Chương II</span>
-    </footer>
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

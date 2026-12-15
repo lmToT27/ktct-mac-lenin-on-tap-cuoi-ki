@@ -1,25 +1,26 @@
-# KTCT Mác – Lênin · Ôn tập cuối kỳ
+# Mindmap · Ôn tập cuối kỳ
 
-Ứng dụng ôn tập Chương II với bản đồ kiến thức, tìm kiếm, flashcard và quiz. Tiến độ học cùng giao diện sáng/tối được lưu ngay trên trình duyệt.
+Ứng dụng tự tìm và hiển thị các file mindmap Excalidraw (`.md`) trong repo.
 
-## Chạy trên máy
+## Cách cập nhật
 
-Đây là web tĩnh, có thể mở trực tiếp `index.html` hoặc chạy một web server đơn giản:
-
-```bash
-python3 -m http.server 8000
-```
-
-Sau đó mở <http://localhost:8000>.
-
-## Cập nhật website
-
-Mỗi lần có commit được push lên nhánh `main`, workflow `.github/workflows/pages.yml` sẽ tự động deploy phiên bản mới lên GitHub Pages.
+Chỉ cần thêm hoặc sửa file mindmap rồi commit và push:
 
 ```bash
 git add .
-git commit -m "Cập nhật nội dung ôn tập"
+git commit -m "Cập nhật mindmap"
 git push
 ```
 
-Nội dung gốc từ sơ đồ Excalidraw trong `Chương II.md`.
+GitHub Actions sẽ quét lại toàn bộ thư mục, tạo danh sách mindmap và cập nhật website tự động.
+
+## Chạy trên máy
+
+Tạo danh sách file và chạy web server:
+
+```bash
+node scripts/generate-manifest.mjs
+python3 -m http.server 8000
+```
+
+Mở <http://localhost:8000>. Cần kết nối Internet để tải thư viện hiển thị Excalidraw.
