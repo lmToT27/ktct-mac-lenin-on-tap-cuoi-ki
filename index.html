@@ -4,32 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f3ee" />
-    <meta name="description" content="Thư viện mindmap ôn tập cuối kỳ." />
-    <title>Mindmap · Ôn tập cuối kỳ</title>
+    <meta name="description" content="Thư viện mindmap và tài liệu ôn tập cuối kỳ." />
+    <title>Thư viện học tập · Ôn tập cuối kỳ</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="styles.css?v=6" />
   </head>
   <body>
     <header>
-      <a class="brand" href="./"><span class="mark">M</span><span>Mindmap Viewer</span></a>
+      <a class="brand" href="./"><span class="mark">H</span><span>Thư viện học tập</span></a>
       <span class="folder-name">Ôn tập cuối kỳ</span>
     </header>
 
     <main>
       <aside>
+        <div class="mode-tabs" role="tablist" aria-label="Loại tài liệu">
+          <button class="active" id="mindmapTab" role="tab" aria-selected="true">Mindmap</button>
+          <button id="documentTab" role="tab" aria-selected="false">Tài liệu</button>
+        </div>
         <div class="aside-heading">
-          <span class="eyebrow">Thư mục</span>
-          <h1>Mindmaps</h1>
-          <p><span id="fileCount">0</span> sơ đồ được tìm thấy</p>
+          <span class="eyebrow" id="sectionEyebrow">Excalidraw</span>
+          <h1 id="sectionTitle">Mindmaps</h1>
+          <p><span id="fileCount">0</span> <span id="countLabel">sơ đồ được tìm thấy</span></p>
         </div>
         <label class="search">
           <span>⌕</span>
           <input id="searchInput" type="search" placeholder="Tìm file…" autocomplete="off" />
         </label>
-        <nav id="fileList" aria-label="Danh sách mindmap"></nav>
-        <div class="empty-list" id="emptyList" hidden>Không tìm thấy mindmap.</div>
+        <nav id="fileList" aria-label="Danh sách file"></nav>
+        <div class="empty-list" id="emptyList" hidden>Không tìm thấy file.</div>
       </aside>
 
       <section class="viewer-panel">
@@ -38,21 +42,23 @@
             <span class="eyebrow" id="filePath">Chọn một file</span>
             <h2 id="fileTitle">Mindmap</h2>
           </div>
-          <div class="viewer-actions">
-            <div class="zoom-controls" aria-label="Điều khiển thu phóng">
-              <button id="zoomOutButton" title="Thu nhỏ" disabled>−</button>
-              <span id="zoomValue" title="Cuộn chuột trên sơ đồ để thu phóng">180%</span>
-              <button id="zoomInButton" title="Phóng to" disabled>+</button>
+          <div class="viewer-actions" id="viewerActions">
+            <div class="mindmap-actions" id="mindmapActions">
+              <div class="zoom-controls" aria-label="Điều khiển thu phóng">
+                <button id="zoomOutButton" title="Thu nhỏ" disabled>−</button>
+                <span id="zoomValue" title="Cuộn chuột trên sơ đồ để thu phóng">180%</span>
+                <button id="zoomInButton" title="Phóng to" disabled>+</button>
+              </div>
+              <button id="fitButton" title="Hiện toàn bộ sơ đồ" disabled>Vừa màn hình</button>
             </div>
-            <button id="fitButton" title="Hiện toàn bộ sơ đồ" disabled>Vừa màn hình</button>
-            <a id="sourceLink" href="#" target="_blank" rel="noreferrer" hidden>Xem file gốc ↗</a>
+            <a id="sourceLink" href="#" target="_blank" rel="noreferrer" hidden>Xem file gốc</a>
           </div>
         </div>
         <div class="viewer" id="viewer">
           <div class="welcome" id="welcome">
             <div class="welcome-mark">↗</div>
-            <h3>Chọn một mindmap</h3>
-            <p>Các file Excalidraw trong thư mục sẽ tự xuất hiện ở danh sách bên trái.</p>
+            <h3>Chọn nội dung để học</h3>
+            <p>Mindmap và tài liệu Markdown sẽ tự xuất hiện ở danh sách bên trái.</p>
           </div>
           <div class="loading" id="loading" hidden><span></span>Đang mở sơ đồ…</div>
           <div class="error" id="error" hidden></div>
@@ -61,10 +67,13 @@
             <div class="interaction-layer" id="interactionLayer" aria-label="Khu vực tương tác mindmap"></div>
             <div class="interaction-hint">Cuộn để zoom · Kéo để di chuyển</div>
           </div>
+          <div class="document-stage" id="documentStage" hidden>
+            <article class="markdown-body" id="markdownBody"></article>
+          </div>
         </div>
       </section>
     </main>
 
-    <script src="app.js?v=5"></script>
+    <script src="app.js?v=6"></script>
   </body>
 </html>

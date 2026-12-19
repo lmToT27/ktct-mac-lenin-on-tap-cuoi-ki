@@ -5,15 +5,17 @@ import LZString from "lz-string";
 
 const root = process.cwd();
 const outputDirectory = join(root, "generated");
-const ignored = new Set([".git", ".github", "node_modules", "scripts", "generated"]);
-const files = [];
+const excalidrawDirectory = join(root, "excalidraw");
+const markdownDirectory = join(root, "markdown");
+const mindmaps = [];
+const documents = [];
 
-async function scan(directory) {
+async function scanMindmaps(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (ignored.has(entry.name) || entry.name.startsWith(".")) continue;
+    if (entry.name.startsWith(".")) continue;
     const absolute = join(directory, entry.name);
     if (entry.isDirectory()) {
-      await scan(absolute);
+      await scanMindmaps(absolute);
     } else if (/\.md$/i.test(entry.name)) {
       const content = await readFile(absolute, "utf8");
       const block = content.match(/## Drawing[\s\S]*?```(compressed-json|json)\s*([\s\S]*?)```/i);
@@ -29,7 +31,19 @@ async function scan(directory) {
       const hash = createHash("sha1").update(path).digest("hex").slice(0, 10);
       const svgPath = `generated/mindmap-${hash}.svg`;
       await writeFile(join(root, svgPath), renderSvg(scene), "utf8");
-      files.push({ path, svg: svgPath });
+      mindmaps.push({ path, svg: svgPath });
+    }
+  }
+}
+
+async function scanDocuments(directory) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (entry.name.startsWith(".")) continue;
+    const absolute = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      await scanDocuments(absolute);
+    } else if (/\.md$/i.test(entry.name)) {
+      documents.push({ path: relative(root, absolute).split(sep).join("/") });
     }
   }
 }
@@ -101,7 +115,8 @@ function escapeXml(value) {
 }
 
 await mkdir(outputDirectory, { recursive: true });
-await scan(root);
-files.sort((a, b) => a.path.localeCompare(b.path, "vi"));
-await writeFile(join(root, "mindmaps.json"), `${JSON.stringify(files, null, 2)}\n`, "utf8");
-console.log(`Đã tạo ${files.length} mindmap SVG.`);
+await Promise.all([scanMindmaps(excalidrawDirectory), scanDocuments(markdownDirectory)]);
+mindmaps.sort((a, b) => a.path.localeCompare(b.path, "vi"));
+documents.sort((a, b) => a.path.localeCompare(b.path, "vi"));
+await writeFile(join(root, "library.json"), `${JSON.stringify({ mindmaps, documents }, null, 2)}\n`, "utf8");
+console.log(`Đã tạo ${mindmaps.length} mindmap SVG và tìm thấy ${documents.length} tài liệu Markdown.`);
